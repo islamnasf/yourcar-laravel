@@ -15,6 +15,10 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        // Render (and most PaaS) terminate TLS at a proxy: trust its headers so
+        // generated URLs stay https and the login form is not blocked as insecure.
+        $middleware->trustProxies(at: '*');
+
         $middleware->alias([
             'api.token' => ApiTokenAuth::class,
             'admin' => EnsureAdmin::class,
